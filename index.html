@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZannRW — Tutorial RW Mobile Legends</title>
+    <!-- Google Fonts: Rajdhani & Inter untuk nuansa gaming modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        zann: {
+                            red: '#E11D48',
+                            darkred: '#9F1239',
+                            gold: '#F59E0B',
+                            lightgold: '#FDE68A',
+                            darkbg: '#09090B',
+                            card: '#141418',
+                            border: '#27272A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Scrollbar & Efek Glow Halus */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E11D48; }
+
+        .glow-red {
+            box-shadow: 0 0 24px -6px rgba(225, 29, 72, 0.45);
+        }
+        .glow-gold {
+            box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.35);
+        }
+        .text-glow {
+            text-shadow: 0 0 18px rgba(225, 29, 72, 0.5);
+        }
+        .gaming-grid-bg {
+            background-image: 
+                linear-gradient(to right, rgba(225, 29, 72, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(225, 29, 72, 0.04) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Checkbox Animation */
+        .step-checkbox:checked + div .check-box {
+            background-color: #E11D48;
+            border-color: #E11D48;
+        }
+        .step-checkbox:checked + div .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .step-checkbox:checked + div .check-text {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-zann-darkbg dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 gaming-grid-bg">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 max-w-sm ml-auto pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal (Pengganti alert/confirm bawaan browser) -->
+    <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="p-2.5 rounded-xl bg-rose-500/10 text-zann-red">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="confirm-title" class="font-gaming text-xl font-bold tracking-wide">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-gray-600 dark:text-zinc-400 mb-6"></p>
+            <div class="flex gap-3 justify-end">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 transition">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-zann-red hover:bg-zann-darkred text-white transition glow-red">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER GLOBAL ==================== -->
+    <header class="sticky top-0 z-40 border-b border-gray-200/80 dark:border-zann-border/80 bg-white/85 dark:bg-zann-darkbg/85 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
+                <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-zann-red via-rose-700 to-black border border-zann-gold/50 glow-red">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-zann-lightgold"></i>
+                </div>
+                <div>
+                    <h1 class="font-gaming text-xl sm:text-2xl font-extrabold tracking-wider leading-none">
+                        <span class="text-gray-900 dark:text-white">ZANN</span><span class="text-zann-red">RW</span>
+                    </h1>
+                    <p class="text-[10px] font-semibold tracking-widest text-zann-gold uppercase">MLBB RW Center</p>
+                </div>
+            </div>
+
+            <!-- Action Right -->
+            <div class="flex items-center gap-2">
+                <!-- Indikator Sync Database -->
+                <span id="db-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-500 dark:text-zinc-400">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    Connecting...
+                </span>
+
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" onclick="toggleTheme()" title="Ganti Mode Terang/Gelap" class="p-2.5 rounded-xl bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zann-border hover:border-zann-gold/50 text-gray-700 dark:text-zann-gold transition active:scale-95">
+                    <i id="theme-icon-dark" data-lucide="moon" class="w-5 h-5 hidden"></i>
+                    <i id="theme-icon-light" data-lucide="sun" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Tombol Logout (Muncul saat di Dashboard/Admin) -->
+                <button id="global-logout-btn" onclick="logoutSession()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-zann-red border border-rose-500/25 hover:bg-zann-red hover:text-white transition active:scale-95">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: KEY ACCESS LOGIN ==================== -->
+    <main id="view-login" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md fade-in">
+            <!-- Kartu Login Utama -->
+            <div class="relative overflow-hidden bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <!-- Aksen Garis Atas Merah-Emas -->
+                <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-zann-red via-zann-gold to-zann-red"></div>
+
+                <!-- Logo Tengah -->
+                <div class="flex flex-col items-center text-center mb-7">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-zann-red via-rose-800 to-zinc-950 border-2 border-zann-gold/60 flex items-center justify-center mb-4 glow-red">
+                        <i data-lucide="shield" class="w-10 h-10 text-zann-gold fill-zann-gold/20"></i>
+                    </div>
+                    <h2 class="font-gaming text-3xl sm:text-4xl font-extrabold tracking-wider text-glow">
+                        WELCOME TO <span class="text-zann-red">Zann</span><span class="text-zann-gold">RW</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-1.5">
+                        Masukkan KEY akses valid untuk membuka panduan RW Mobile Legends.
+                    </p>
+                </div>
+
+                <!-- Form Verifikasi KEY -->
+                <form id="key-login-form" onsubmit="handleKeyLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="access-key-input" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-zinc-400 mb-2">
+                            Kode Akses (KEY)
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zann-gold">
+                                <i data-lucide="key-round" class="w-5 h-5"></i>
+                            </div>
+                            <input
+                                type="text"
+                                id="access-key-input"
+                                required
+                                autocomplete="off"
+                                placeholder="Contoh: ZANN-XXXX-XXXX"
+                                class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:border-zann-red focus:ring-2 focus:ring-zann-red/25 outline-none font-mono font-semibold text-sm tracking-wider uppercase transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Box Status / Error KEY -->
+                    <div id="key-status-box" class="hidden rounded-xl p-3.5 text-xs font-medium border flex items-start gap-2.5"></div>
+
+                    <!-- Tombol Login -->
+                    <button
+                        type="submit"
+                        id="key-login-btn"
+                        class="w-full py-3.5 px-4 rounded-xl font-gaming text-lg font-bold tracking-wider uppercase bg-gradient-to-r from-zann-red to-rose-700 hover:from-rose-600 hover:to-zann-darkred text-white shadow-lg glow-red transition active:scale-[0.98] flex items-center justify-center gap-2"
+                    >
+                        <i data-lucide="log-in" class="w-5 h-5"></i>
+                        <span>LOGIN</span>
+                    </button>
+                </form>
+
+                <!-- Info Device ID -->
+                <div class="mt-6 pt-5 border-t border-gray-200 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-gray-500 dark:text-zinc-500">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-zann-gold"></i>
+                        Device Terdeteksi:
+                    </span>
+                    <span id="display-device-id" class="font-mono font-semibold text-gray-700 dark:text-zinc-300">DEV-...</span>
+                </div>
+            </div>
+
+            <!-- Keterangan Keamanan -->
+            <div class="mt-5 grid grid-cols-2 gap-3 text-[11px]">
+                <div class="bg-white/70 dark:bg-zann-card/70 border border-gray-200 dark:border-zinc-800 rounded-2xl p-3 flex items-center gap-2.5">
+                    <i data-lucide="zap" class="w-4 h-4 text-zann-red shrink-0"></i>
+                    <span class="text-gray-600 dark:text-zinc-400">KEY 1x Pakai otomatis terkunci setelah login.</span>
+                </div>
+                <div class="bg-white/70 dark:bg-zann-card/70 border border-gray-200 dark:border-zinc-800 rounded-2xl p-3 flex items-center gap-2.5">
+                    <i data-lucide="crown" class="w-4 h-4 text-zann-gold shrink-0"></i>
+                    <span class="text-gray-600 dark:text-zinc-400">KEY Permanen terikat 1 perangkat pemilik.</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 2: DASHBOARD TUTORIAL RW ML ==================== -->
+    <main id="view-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6 fade-in">
+        <!-- Banner Identitas Pemilik & Status KEY -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zann-card to-black border border-zann-border p-5 sm:p-6 text-white mb-6 shadow-xl">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-zann-red/15 blur-3xl"></div>
+            <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-zann-gold/10 blur-3xl"></div>
+            
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span id="user-key-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-zann-gold/20 text-zann-lightgold border border-zann-gold/40">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            AKTIF
+                        </span>
+                        <span id="user-key-type-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-zinc-200 border border-white/15">
+                            PERMANEN
+                        </span>
+                    </div>
+                    <h2 class="font-gaming text-2xl sm:text-3xl font-extrabold tracking-wide">
+                        Halo, <span id="user-owner-name" class="text-zann-gold">Player</span>!
+                    </h2>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                        KEY: <span id="user-active-key" class="font-mono text-zinc-200 font-semibold">---</span> &bull; Selamat datang di Dashboard Tutorial RW MLBB ZannRW.
+                    </p>
+                </div>
+
+                <!-- Mini Progress Bar -->
+                <div class="w-full sm:w-64 bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                    <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                        <span class="text-zinc-300">Progres Persiapan</span>
+                        <span id="progress-percent-text" class="text-zann-gold font-mono">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-zann-red to-zann-gold rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <p id="progress-caption" class="text-[10px] text-zinc-400 mt-1.5">0 dari 6 checklist selesai</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigasi Menu Dashboard -->
+        <nav class="flex gap-2 overflow-x-auto pb-2 mb-6 no-scrollbar">
+            <button onclick="switchDashTab('steps')" data-dash-tab="steps" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-zann-red text-white shadow glow-red">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                Langkah-Langkah RW
+            </button>
+            <button onclick="switchDashTab('video')" data-dash-tab="video" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                Video Tutorial
+            </button>
+            <button onclick="switchDashTab('noflex')" data-dash-tab="noflex" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+                Tutor No Flex
+            </button>
+            <button onclick="switchDashTab('prep')" data-dash-tab="prep" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                Panduan Persiapan
+            </button>
+            <button onclick="switchDashTab('info')" data-dash-tab="info" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                Pusat Informasi
+            </button>
+            <button onclick="switchDashTab('extra')" data-dash-tab="extra" class="dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Tutorial Tambahan
+                <span id="extra-tut-count-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-zann-gold text-black leading-none">0</span>
+            </button>
+        </nav>
+
+        <!-- ===== KONTEN TAB 1: LANGKAH-LANGKAH RW (SEMUA KARTU + CHECKLIST) ===== -->
+        <div id="dash-panel-steps" class="dash-panel space-y-5">
+            <!-- Kartu Checklist Global -->
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-xl bg-zann-gold/10 text-zann-gold">
+                            <i data-lucide="check-square" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-gaming text-xl font-bold tracking-wide">Checklist Tutorial RW</h3>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400">Centang setiap langkah yang sudah Anda selesaikan.</p>
+                        </div>
+                    </div>
+                    <button onclick="resetChecklist()" class="text-xs font-semibold text-zann-red hover:underline">Reset</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="checklist-container">
+                    <!-- Dirender lewat JS -->
+                </div>
+            </div>
+
+            <!-- LANGKAH 1 — DOWNLOAD BBVPN -->
+            <article class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-5 sm:p-6 shadow-sm hover:border-zann-red/40 transition">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-zann-red to-rose-800 text-white font-gaming text-2xl font-extrabold flex items-center justify-center shrink-0 glow-red">
+                            1
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 1</span>
+                            <h3 class="font-gaming text-2xl font-bold tracking-wide mt-0.5">DOWNLOAD BBVPN</h3>
+                            <p class="text-sm text-gray-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                                Aplikasi VPN resmi untuk membantu perpindahan wilayah server saat melakukan persiapan RW. Unduh langsung melalui Google Play Store resmi.
+                            </p>
+                            <div class="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-900/80 border border-gray-200 dark:border-zinc-800 text-xs text-gray-600 dark:text-zinc-400 space-y-1">
+                                <p class="font-semibold text-gray-800 dark:text-zinc-200">Cara Instalasi:</p>
+                                <p>1. Klik tombol <strong>DOWNLOAD BBVPN</strong> di samping.</p>
+                                <p>2. Instal aplikasi dari Google Play Store dan berikan izin koneksi VPN saat pertama dibuka.</p>
+                                <p>3. Pastikan aplikasi berjalan lancar di latar belakang Android.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://play.google.com/store/apps/details?id=com.bbvpn.vpn" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-gaming text-base font-bold tracking-wider uppercase bg-gradient-to-r from-zann-red to-rose-700 hover:from-rose-600 hover:to-zann-darkred text-white shadow glow-red transition active:scale-95">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        DOWNLOAD BBVPN
+                    </a>
+                </div>
+            </article>
+
+            <!-- LANGKAH 2 — DOWNLOAD MULTIPLE -->
+            <article class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-5 sm:p-6 shadow-sm hover:border-zann-gold/40 transition">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-zann-gold to-amber-700 text-black font-gaming text-2xl font-extrabold flex items-center justify-center shrink-0 glow-gold">
+                            2
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 2</span>
+                            <h3 class="font-gaming text-2xl font-bold tracking-wide mt-0.5">DOWNLOAD MULTIPLE</h3>
+                            <p class="text-sm text-gray-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                                Aplikasi cloning/dual space (Multiple Accounts) dari Google Play Store resmi untuk memisahkan akun latihan/kedua tanpa mengganggu akun utama.
+                            </p>
+                            <div class="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-900/80 border border-gray-200 dark:border-zinc-800 text-xs text-gray-600 dark:text-zinc-400 space-y-1">
+                                <p class="font-semibold text-gray-800 dark:text-zinc-200">Panduan Instalasi:</p>
+                                <p>1. Klik tombol <strong>DOWNLOAD MULTIPLE</strong> menuju Google Play Store resmi.</p>
+                                <p>2. Instal dan buka aplikasi, lalu tambahkan Mobile Legends ke dalam ruang ganda jika diperlukan.</p>
+                                <p>3. Pastikan ruang penyimpanan HP Android Anda mencukupi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://play.google.com/store/apps/details?id=com.excelliance.multiaccounts" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-gaming text-base font-bold tracking-wider uppercase bg-gradient-to-r from-zann-gold to-amber-600 hover:from-amber-400 hover:to-amber-700 text-black shadow glow-gold transition active:scale-95">
+                        <i data-lucide="copy-plus" class="w-4 h-4"></i>
+                        DOWNLOAD MULTIPLE
+                    </a>
+                </div>
+            </article>
+
+            <!-- Shortcut ke Tab Video & Tutor No Flex -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div onclick="switchDashTab('video')" class="cursor-pointer bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-red rounded-2xl p-5 flex items-center justify-between transition group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-zann-red flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 3</span>
+                            <h4 class="font-gaming text-xl font-bold">VIDEO TUTORIAL RW</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400">Putar video panduan langsung di web / Google Drive.</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 group-hover:text-zann-red transition"></i>
+                </div>
+
+                <div onclick="switchDashTab('noflex')" class="cursor-pointer bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold rounded-2xl p-5 flex items-center justify-between transition group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-zann-gold flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="flame" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 4</span>
+                            <h4 class="font-gaming text-xl font-bold">TUTOR NO FLEX</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400">Langkah lengkap server Brazil, Kamboja, dan Party.</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 group-hover:text-zann-gold transition"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== KONTEN TAB 2: VIDEO TUTORIAL RW ===== -->
+        <div id="dash-panel-video" class="dash-panel hidden space-y-5">
+            <article class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl overflow-hidden shadow-lg">
+                <div class="p-5 sm:p-6 border-b border-gray-200 dark:border-zann-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 3</span>
+                        <h3 class="font-gaming text-2xl sm:text-3xl font-extrabold tracking-wide">VIDEO TUTORIAL RW</h3>
+                        <p class="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 mt-0.5">Simak video panduan lengkap berikut sebelum memulai langkah di dalam game.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="activateVideoEmbed()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zann-red hover:bg-zann-darkred text-white transition glow-red">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            PUTAR VIDEO
+                        </button>
+                        <a href="https://drive.google.com/file/d/1NCSv1lrX2jru-8Fs46iJzLn19ATdWqP8/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-gray-100 dark:bg-zinc-800 hover:bg-zann-gold hover:text-black border border-gray-300 dark:border-zinc-700 transition">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            BUKA DI GOOGLE DRIVE
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Embed Video Container -->
+                <div class="relative w-full aspect-video bg-black flex items-center justify-center">
+                    <iframe
+                        id="drive-video-iframe"
+                        src="https://drive.google.com/file/d/1NCSv1lrX2jru-8Fs46iJzLn19ATdWqP8/preview"
+                        class="w-full h-full border-0"
+                        allow="autoplay; fullscreen"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+
+                <div class="p-5 bg-gray-50 dark:bg-zinc-900/60 flex items-start gap-3 text-xs text-gray-600 dark:text-zinc-400">
+                    <i data-lucide="info" class="w-4 h-4 text-zann-gold shrink-0 mt-0.5"></i>
+                    <p>
+                        Jika video tidak dapat diputar langsung di perangkat Android Anda karena batasan browser atau jaringan, silakan klik tombol <strong>BUKA DI GOOGLE DRIVE</strong> di atas untuk menonton dengan lancar.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== KONTEN TAB 3: TUTOR NO FLEX ===== -->
+        <div id="dash-panel-noflex" class="dash-panel hidden space-y-5">
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-5 sm:p-8 shadow-lg">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-zann-red to-zann-gold flex items-center justify-center text-white shadow glow-red">
+                        <i data-lucide="flame" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 4</span>
+                        <h3 class="font-gaming text-3xl font-extrabold tracking-wide">TUTOR NO FLEX</h3>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- PERTAMA -->
+                    <div class="p-5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-l-4 border-zann-red">
+                        <h4 class="font-gaming text-xl font-bold text-zann-red mb-2">PERTAMA</h4>
+                        <ul class="space-y-2 text-sm text-gray-700 dark:text-zinc-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-red shrink-0 mt-1"></i>Koneksikan VPN ke server <strong>Brazil</strong>.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-red shrink-0 mt-1"></i>Masuk ke mode <strong>Rank</strong>.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-red shrink-0 mt-1"></i>Ganti ke mode Rank untuk membuat <strong>ID Room</strong>.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-red shrink-0 mt-1"></i>Pastikan tersedia room yang bisa digunakan.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-red shrink-0 mt-1"></i>Setelah selesai, koneksikan VPN ke server <strong>Kamboja</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- KEDUA -->
+                    <div class="p-5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-l-4 border-zann-gold">
+                        <h4 class="font-gaming text-xl font-bold text-zann-gold mb-2">KEDUA</h4>
+                        <ul class="space-y-2 text-sm text-gray-700 dark:text-zinc-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-gold shrink-0 mt-1"></i>Masuk ke mode <strong>Rank - Brawl</strong>.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-gold shrink-0 mt-1"></i>Lakukan <strong>Brawl sebanyak 2 kali</strong>.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-gold shrink-0 mt-1"></i>Tunggu sampai indikator berubah menjadi <strong>kuning atau hijau</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- KETIGA -->
+                    <div class="p-5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-l-4 border-emerald-500">
+                        <h4 class="font-gaming text-xl font-bold text-emerald-500 mb-2">KETIGA</h4>
+                        <ul class="space-y-2 text-sm text-gray-700 dark:text-zinc-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-1"></i>Invite teman atau pemain lain.</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-1"></i>Pastikan bermain dalam <strong>party berjumlah 5 pemain</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- KETENTUAN PARTY -->
+                    <div class="p-5 rounded-2xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/30">
+                        <h4 class="font-gaming text-lg font-bold text-zann-red flex items-center gap-2 mb-1.5">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            KETENTUAN PARTY
+                        </h4>
+                        <p class="text-sm text-gray-700 dark:text-zinc-300 leading-relaxed">
+                            Jika bermain trio, seluruh anggota harus mengikuti panduan yang sama agar proses matchmaking dapat diuji bersama. Hasil matchmaking tidak dapat dijanjikan secara pasti.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== KONTEN TAB 4: PANDUAN PERSIAPAN (LANGKAH 5) ===== -->
+        <div id="dash-panel-prep" class="dash-panel hidden space-y-5">
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-5 sm:p-8 shadow-lg">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-zann-gold/15 text-zann-gold flex items-center justify-center">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-zann-gold">Langkah 5</span>
+                        <h3 class="font-gaming text-3xl font-extrabold tracking-wide">KETENTUAN TAMBAHAN</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-start gap-3">
+                        <i data-lucide="user-plus" class="w-5 h-5 text-zann-gold shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-semibold text-sm">Akun Kedua / Latihan</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">Siapkan akun kedua atau akun latihan dengan rank <strong>Warrior, Elite, atau GM</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-start gap-3">
+                        <i data-lucide="server" class="w-5 h-5 text-zann-red shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-semibold text-sm">Server 1K</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">Gunakan <strong>server 1K</strong> sesuai ketentuan tutorial.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-start gap-3">
+                        <i data-lucide="wifi" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-semibold text-sm">Koneksi Stabil</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">Pastikan jaringan internet stabil agar ping tidak melonjak saat berpindah server.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-start gap-3">
+                        <i data-lucide="users" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-semibold text-sm">Koordinasi Party</h4>
+                            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">Pastikan seluruh anggota party mengetahui dan memahami langkah-langkahnya.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peringatan Tegas Moonton -->
+                <div class="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-start gap-3.5">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-500 shrink-0 mt-0.5"></i>
+                    <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200/90 leading-relaxed">
+                        <p class="font-bold uppercase tracking-wider mb-1 text-amber-700 dark:text-amber-400">Peringatan Penting</p>
+                        Penggunaan VPN, pergantian wilayah, atau metode matchmaking <strong>tidak menjamin bertemu bot</strong> dan bisa berisiko terhadap kestabilan koneksi maupun ketentuan layanan resmi Moonton. Website ZannRW <strong>tidak</strong> menyediakan fitur bot otomatis, modifikasi klien, atau bypass sistem keamanan MLBB.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== KONTEN TAB 5: PUSAT INFORMASI ===== -->
+        <div id="dash-panel-info" class="dash-panel hidden space-y-5">
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-5 sm:p-8 shadow-lg">
+                <h3 class="font-gaming text-2xl sm:text-3xl font-extrabold tracking-wide mb-4">PUSAT INFORMASI ZannRW</h3>
+                <div class="space-y-4 text-sm text-gray-600 dark:text-zinc-400 leading-relaxed">
+                    <p>
+                        <strong class="text-gray-900 dark:text-white">ZannRW</strong> adalah portal panduan dan dokumentasi RW Mobile Legends yang dilengkapi sistem lisensi KEY terpusat untuk memastikan akses eksklusif dan aman bagi setiap pemilik KEY.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 space-y-2 text-xs">
+                        <p><span class="font-bold text-zann-gold">KEY 1X PAKAI:</span> Hanya dapat digunakan satu kali login. Setelah berhasil, status KEY langsung berubah menjadi <strong>SUDAH DIGUNAKAN</strong> dan otomatis terkunci.</p>
+                        <p><span class="font-bold text-zann-gold">KEY PERMANEN:</span> Tidak memiliki batas waktu penggunaan dan terikat pada <em>Device Fingerprint</em> perangkat pertama Anda sehingga orang lain tidak dapat menggunakannya.</p>
+                        <p><span class="font-bold text-zann-red">Dukungan:</span> Jika Anda mengalami kendala KEY terkunci atau kedaluwarsa, silakan hubungi admin resmi ZannRW.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== KONTEN TAB 6: TUTORIAL TAMBAHAN (DINAMIS DARI ADMIN) ===== -->
+        <div id="dash-panel-extra" class="dash-panel hidden space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-gaming text-2xl sm:text-3xl font-extrabold tracking-wide">TUTORIAL TAMBAHAN</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 dark:text-zinc-400">Panduan, tips VPN, dan info update terbaru langsung dari Admin ZannRW.</p>
+                </div>
+                <button onclick="refreshTutorialsForUser()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    Muat Ulang
+                </button>
+            </div>
+            <div id="user-extra-tutorials-container" class="space-y-4">
+                <!-- Dirender secara dinamis dari Firestore / LocalStorage -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 3: ADMIN LOGIN MODAL ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-white dark:bg-zann-card border border-zann-border rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl fade-in relative">
+            <button onclick="closeAdminLogin()" class="absolute top-4 right-4 p-2 rounded-xl text-gray-400 hover:text-white hover:bg-zinc-800 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-5">
+                <div class="p-3 rounded-2xl bg-zann-red/15 text-zann-red">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-gaming text-2xl font-bold tracking-wide">ADMIN ACCESS</h3>
+                    <p class="text-xs text-gray-500 dark:text-zinc-400">Hanya untuk administrator ZannRW</p>
+                </div>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-1.5">Password Admin</label>
+                    <input
+                        type="password"
+                        id="admin-password-input"
+                        required
+                        placeholder="Masukkan password admin"
+                        class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:border-zann-red outline-none text-sm"
+                    >
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl font-gaming text-lg font-bold tracking-wider uppercase bg-gradient-to-r from-zann-red to-rose-700 hover:from-rose-600 hover:to-zann-darkred text-white glow-red transition">
+                    VERIFIKASI ADMIN
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 4: ADMIN PANEL PEMBUAT KEY ==================== -->
+    <main id="view-admin" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6 fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-zann-red/15 text-zann-red border border-zann-red/30 mb-1.5">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                    Administrator Mode
+                </div>
+                <h2 class="font-gaming text-3xl font-extrabold tracking-wide">ADMIN PANEL — ZannRW</h2>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="refreshAdminData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Refresh
+                </button>
+                <button onclick="openDashboardFromAdmin()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-zann-gold text-black hover:bg-amber-400 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    Lihat Tutorial
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Switcher Admin Panel -->
+        <div class="flex gap-2 border-b border-gray-200 dark:border-zann-border pb-3 overflow-x-auto">
+            <button onclick="switchAdminTab('keys')" data-admin-tab="keys" class="admin-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-zann-red text-white shadow glow-red">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                Manajemen KEY
+            </button>
+            <button onclick="switchAdminTab('tutorials')" data-admin-tab="tutorials" class="admin-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                Kelola Tutorial
+            </button>
+        </div>
+
+        <!-- ===== ADMIN TAB 1: MANAJEMEN KEY ===== -->
+        <div id="admin-panel-keys" class="space-y-6">
+        <!-- Statistik KEY -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-zinc-400">Total KEY</p>
+                <p id="stat-total-keys" class="font-gaming text-3xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Aktif / Permanen</p>
+                <p id="stat-active-keys" class="font-gaming text-3xl font-extrabold mt-1 text-emerald-500">0</p>
+            </div>
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-500">Sudah Digunakan</p>
+                <p id="stat-used-keys" class="font-gaming text-3xl font-extrabold mt-1 text-amber-500">0</p>
+            </div>
+            <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-zann-red">Terkunci / Expired</p>
+                <p id="stat-locked-keys" class="font-gaming text-3xl font-extrabold mt-1 text-zann-red">0</p>
+            </div>
+        </div>
+
+        <!-- Form Pembuat KEY Baru -->
+        <section class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-5 sm:p-6 shadow-sm">
+            <h3 class="font-gaming text-xl font-bold tracking-wide mb-4 flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-zann-gold"></i>
+                Buat KEY Baru
+            </h3>
+            <form onsubmit="handleCreateKey(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Nama Pemilik</label>
+                    <input type="text" id="new-key-owner" required placeholder="cth: Budi MLBB" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Jenis KEY</label>
+                    <select id="new-key-type" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                        <option value="ONCE">KEY 1X PAKAI</option>
+                        <option value="PERMANENT">KEY PERMANEN</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Masa Aktif (Opsional)</label>
+                    <input type="date" id="new-key-expiry" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Kode Kustom (Opsional)</label>
+                    <input type="text" id="new-key-custom" placeholder="Kosong = Acak Otomatis" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm font-mono uppercase outline-none focus:border-zann-gold">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                    <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-gaming text-base font-bold tracking-wider uppercase bg-gradient-to-r from-zann-red to-rose-700 hover:from-rose-600 hover:to-zann-darkred text-white glow-red transition">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                        Generate & Simpan KEY
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Daftar & Filter Semua KEY -->
+        <section class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl overflow-hidden shadow-sm">
+            <div class="p-5 border-b border-gray-200 dark:border-zann-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 class="font-gaming text-xl font-bold tracking-wide">Daftar Semua KEY</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setAdminFilter('ALL')" data-filter="ALL" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zann-red text-white">Semua</button>
+                    <button onclick="setAdminFilter('ACTIVE')" data-filter="ACTIVE" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-zinc-800">Aktif</button>
+                    <button onclick="setAdminFilter('USED')" data-filter="USED" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-zinc-800">Terpakai</button>
+                    <button onclick="setAdminFilter('LOCKED')" data-filter="LOCKED" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-zinc-800">Terkunci</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-gray-50 dark:bg-zinc-900/90 text-gray-500 dark:text-zinc-400 uppercase tracking-wider border-b border-gray-200 dark:border-zann-border">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">KEY</th>
+                            <th class="px-4 py-3 font-semibold">Pemilik</th>
+                            <th class="px-4 py-3 font-semibold">Jenis</th>
+                            <th class="px-4 py-3 font-semibold">Status</th>
+                            <th class="px-4 py-3 font-semibold">Device / Info</th>
+                            <th class="px-4 py-3 font-semibold">Dibuat</th>
+                            <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-keys-tbody" class="divide-y divide-gray-200 dark:divide-zinc-800/80">
+                        <tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Memuat data KEY...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </div>
+
+        <!-- ===== ADMIN TAB 2: KELOLA TUTORIAL LAINNYA ===== -->
+        <div id="admin-panel-tutorials" class="hidden space-y-6">
+            <!-- Form Tambah / Edit Tutorial -->
+            <section class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 id="tut-form-title" class="font-gaming text-xl font-bold tracking-wide flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-zann-gold"></i>
+                        Tambah Tutorial Baru
+                    </h3>
+                    <button id="tut-cancel-edit-btn" onclick="cancelEditTutorial()" class="hidden text-xs font-semibold text-zann-red hover:underline">
+                        Batal Edit
+                    </button>
+                </div>
+                <form id="admin-tutorial-form" onsubmit="handleSaveTutorial(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="hidden" id="tut-edit-id" value="">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Judul Tutorial <span class="text-zann-red">*</span></label>
+                        <input type="text" id="tut-title-input" required placeholder="cth: Cara Setting Ping Hijau" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Kategori / Badge</label>
+                        <select id="tut-category-input" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                            <option value="Tutorial Tambahan">Tutorial Tambahan</option>
+                            <option value="Tips VPN">Tips VPN</option>
+                            <option value="Info Update">Info Update</option>
+                            <option value="Trik Party">Trik Party</option>
+                            <option value="Penting">Penting</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Isi / Langkah-Langkah Tutorial <span class="text-zann-red">*</span></label>
+                        <textarea id="tut-content-input" required rows="4" placeholder="Tulis langkah-langkah di sini (pisahkan baris baru untuk setiap poin)..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold resize-y"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-500 dark:text-zinc-400 mb-1">Link Opsional (Video Google Drive, Play Store, atau URL)</label>
+                        <input type="url" id="tut-link-input" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-zann-gold">
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end">
+                        <button type="submit" id="tut-submit-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-gaming text-base font-bold tracking-wider uppercase bg-gradient-to-r from-zann-red to-rose-700 hover:from-rose-600 hover:to-zann-darkred text-white glow-red transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Tutorial</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Daftar Semua Tutorial Tambahan -->
+            <section class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-gray-200 dark:border-zann-border flex items-center justify-between">
+                    <h3 class="font-gaming text-xl font-bold tracking-wide">Daftar Tutorial Tambahan</h3>
+                    <span id="admin-tut-total-label" class="text-xs font-semibold text-gray-500 dark:text-zinc-400">0 Tutorial</span>
+                </div>
+                <div id="admin-tutorials-list" class="divide-y divide-gray-200 dark:divide-zinc-800/80">
+                    <div class="px-5 py-8 text-center text-xs text-gray-400">Memuat daftar tutorial...</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-auto border-t border-gray-200/80 dark:border-zann-border/80 bg-white/60 dark:bg-zann-darkbg/60 py-5 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500 dark:text-zinc-500">
+            <p>&copy; 2026 <strong class="text-gray-700 dark:text-zinc-300">ZannRW</strong>. Seluruh hak cipta dilindungi.</p>
+            <!-- Tautan tersembunyi/kecil untuk Admin Login -->
+            <button onclick="openAdminLogin()" class="text-[11px] opacity-40 hover:opacity-100 hover:text-zann-gold transition flex items-center gap-1">
+                <i data-lucide="shield" class="w-3 h-3"></i>
+                Portal Admin
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Environment Firebase (Otomatis dari platform)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'zannrw-default-app';
+        let db = null;
+        let auth = null;
+        let isCloudMode = false;
+
+        // Hash SHA-256 dari password admin awal "ZANNkeyjir" (tidak disimpan sebagai plaintext di UI)
+        const ADMIN_PASS_HASH = "e6a734f1e6b6b5d6c57a3c2f59d7a9830106200c55305743f093c4420e9b9b99";
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Inisialisasi Device Fingerprint unik untuk browser/HP ini
+        function getDeviceId() {
+            let devId = localStorage.getItem('zannrw_device_id');
+            if (!devId) {
+                const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+                devId = 'DEV-' + rand + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+                localStorage.setItem('zannrw_device_id', devId);
+            }
+            return devId;
+        }
+        const CURRENT_DEVICE_ID = getDeviceId();
+        document.getElementById('display-device-id').textContent = CURRENT_DEVICE_ID;
+
+        // Fallback Local Storage Store jika Firebase tidak dikonfigurasi di luar environment
+        const LOCAL_KEYS_STORAGE = 'zannrw_keys_db_v1';
+        function getLocalKeys() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEYS_STORAGE);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            // Data contoh awal agar siap diuji
+            const seed = [
+                {
+                    key: 'ZANN-PERM-001',
+                    owner: 'VIP Owner',
+                    type: 'PERMANENT',
+                    status: 'PERMANEN',
+                    boundDevice: null,
+                    expiry: null,
+                    useCount: 0,
+                    createdAt: new Date().toISOString(),
+                    lastUsedAt: null
+                }
+            ];
+            localStorage.setItem(LOCAL_KEYS_STORAGE, JSON.stringify(seed));
+            return seed;
+        }
+        function saveLocalKeys(list) {
+            localStorage.setItem(LOCAL_KEYS_STORAGE, JSON.stringify(list));
+        }
+
+        // Fallback Local Storage untuk Tutorial Tambahan
+        const LOCAL_TUTORIALS_STORAGE = 'zannrw_tutorials_db_v1';
+        function getLocalTutorials() {
+            try {
+                const raw = localStorage.getItem(LOCAL_TUTORIALS_STORAGE);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return [];
+        }
+        function saveLocalTutorials(list) {
+            localStorage.setItem(LOCAL_TUTORIALS_STORAGE, JSON.stringify(list));
+        }
+
+        // Update indikator status koneksi DB
+        function updateDbBadge(online) {
+            const badge = document.getElementById('db-status-badge');
+            if (!badge) return;
+            if (online) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Cloud Sync Aktif`;
+                badge.classList.remove('text-gray-500', 'dark:text-zinc-400');
+                badge.classList.add('text-emerald-600', 'dark:text-emerald-400');
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal Aktif`;
+            }
+        }
+
+        // Boot Firebase Auth & Firestore
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const config = JSON.parse(__firebase_config);
+                    const app = initializeApp(config);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    isCloudMode = true;
+                    updateDbBadge(true);
+                } else {
+                    updateDbBadge(false);
+                }
+            } catch (err) {
+                console.warn('Menggunakan penyimpanan lokal fallback:', err);
+                isCloudMode = false;
+                updateDbBadge(false);
+            }
+        }
+
+        // Operasi CRUD KEY (Cloud Firestore / Local Fallback)
+        function keysCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'zannrw_keys');
+        }
+
+        async function fetchAllKeys() {
+            if (isCloudMode && db) {
+                const snap = await getDocs(keysCollectionRef());
+                const list = [];
+                snap.forEach(d => list.push(d.data()));
+                return list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            }
+            return getLocalKeys();
+        }
+
+        async function fetchKeyByCode(code) {
+            const cleanCode = code.trim().toUpperCase();
+            if (isCloudMode && db) {
+                const dRef = doc(db, 'artifacts', appId, 'public', 'data', 'zannrw_keys', cleanCode);
+                const snap = await getDoc(dRef);
+                return snap.exists() ? snap.data() : null;
+            }
+            return getLocalKeys().find(k => k.key === cleanCode) || null;
+        }
+
+        async function saveKeyRecord(record) {
+            if (isCloudMode && db) {
+                const dRef = doc(db, 'artifacts', appId, 'public', 'data', 'zannrw_keys', record.key);
+                await setDoc(dRef, record);
+            } else {
+                const list = getLocalKeys();
+                const idx = list.findIndex(k => k.key === record.key);
+                if (idx >= 0) list[idx] = record;
+                else list.unshift(record);
+                saveLocalKeys(list);
+            }
+        }
+
+        async function deleteKeyRecord(code) {
+            if (isCloudMode && db) {
+                const dRef = doc(db, 'artifacts', appId, 'public', 'data', 'zannrw_keys', code);
+                await deleteDoc(dRef);
+            } else {
+                const list = getLocalKeys().filter(k => k.key !== code);
+                saveLocalKeys(list);
+            }
+        }
+
+        // Operasi CRUD Tutorial Tambahan (Cloud Firestore / Local Fallback)
+        function tutorialsCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'zannrw_tutorials');
+        }
+
+        async function fetchAllTutorials() {
+            if (isCloudMode && db) {
+                const snap = await getDocs(tutorialsCollectionRef());
+                const list = [];
+                snap.forEach(d => list.push(d.data()));
+                return list.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+            }
+            return getLocalTutorials();
+        }
+
+        async function saveTutorialRecord(record) {
+            if (isCloudMode && db) {
+                const dRef = doc(db, 'artifacts', appId, 'public', 'data', 'zannrw_tutorials', record.id);
+                await setDoc(dRef, record);
+            } else {
+                const list = getLocalTutorials();
+                const idx = list.findIndex(t => t.id === record.id);
+                if (idx >= 0) list[idx] = record;
+                else list.push(record);
+                saveLocalTutorials(list);
+            }
+        }
+
+        async function deleteTutorialRecord(id) {
+            if (isCloudMode && db) {
+                const dRef = doc(db, 'artifacts', appId, 'public', 'data', 'zannrw_tutorials', id);
+                await deleteDoc(dRef);
+            } else {
+                const list = getLocalTutorials().filter(t => t.id !== id);
+                saveLocalTutorials(list);
+            }
+        }
+
+        // ==================== STATE APLIKASI ====================
+        let currentSessionKey = null;
+        let isAdminLoggedIn = false;
+        let adminKeysCache = [];
+        let adminFilter = 'ALL';
+        let tutorialsCache = [];
+
+        const BASE_CHECKLIST_ITEMS = [
+            { id: 'c1', label: 'Langkah 1 selesai (Download BBVPN)' },
+            { id: 'c2', label: 'Langkah 2 selesai (Download Multiple)' },
+            { id: 'c3', label: 'Langkah 3 selesai (Video Tutorial RW)' },
+            { id: 'c4', label: 'Langkah 4 selesai (Tutor No Flex)' },
+            { id: 'c5', label: 'Langkah 5 selesai (Ketentuan Tambahan)' },
+            { id: 'c6', label: 'Semua persiapan selesai' }
+        ];
+
+        function getCombinedChecklistItems() {
+            const activeExtra = tutorialsCache.filter(t => t.active !== false);
+            const extraItems = activeExtra.map((t, idx) => ({
+                id: 'tut_' + t.id,
+                label: `Tambahan #${idx + 1}: ${t.title}`
+            }));
+            return [...BASE_CHECKLIST_ITEMS, ...extraItems];
+        }
+
+        // ==================== TOAST & MODAL ====================
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+                info: 'bg-zinc-900/95 border-zann-gold/50 text-amber-100'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold backdrop-blur-md fade-in ${colors[type] || colors.info}`;
+            el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(el);
+            lucide.createIcons();
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-8px)';
+                el.style.transition = 'all 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3400);
+        };
+
+        let confirmCallback = null;
+        window.showConfirm = function(title, message, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onOk;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        document.getElementById('confirm-cancel-btn').onclick = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+            confirmCallback = null;
+        };
+        document.getElementById('confirm-ok-btn').onclick = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        };
+
+        // ==================== TEMA LIGHT / NIGHT ====================
+        function applySavedTheme() {
+            const saved = localStorage.getItem('zannrw_theme') || 'dark';
+            const html = document.documentElement;
+            if (saved === 'dark') {
+                html.classList.add('dark');
+                document.getElementById('theme-icon-light').classList.remove('hidden');
+                document.getElementById('theme-icon-dark').classList.add('hidden');
+            } else {
+                html.classList.remove('dark');
+                document.getElementById('theme-icon-dark').classList.remove('hidden');
+                document.getElementById('theme-icon-light').classList.add('hidden');
+            }
+        }
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('zannrw_theme', isDark ? 'light' : 'dark');
+            applySavedTheme();
+        };
+
+        // ==================== VIEW NAVIGATION ====================
+        function showView(viewName) {
+            ['login', 'dashboard', 'admin'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const logoutBtn = document.getElementById('global-logout-btn');
+            if (viewName === 'login') {
+                logoutBtn.classList.add('hidden');
+                logoutBtn.classList.remove('inline-flex');
+            } else {
+                logoutBtn.classList.remove('hidden');
+                logoutBtn.classList.add('inline-flex');
+            }
+            lucide.createIcons();
+        }
+
+        window.handleLogoClick = function() {
+            if (isAdminLoggedIn) showView('admin');
+            else if (currentSessionKey) showView('dashboard');
+            else showView('login');
+        };
+
+        window.logoutSession = function() {
+            currentSessionKey = null;
+            isAdminLoggedIn = false;
+            document.getElementById('access-key-input').value = '';
+            document.getElementById('key-status-box').classList.add('hidden');
+            showView('login');
+            showToast('Anda telah keluar dari sesi.', 'info');
+        };
+
+        // ==================== KEY VERIFICATION LOGIN ====================
+        function setStatusBox(msg, type = 'error') {
+            const box = document.getElementById('key-status-box');
+            box.classList.remove('hidden', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-500', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-500');
+            if (type === 'error') {
+                box.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-500');
+                box.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${msg}</span>`;
+            } else {
+                box.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-500');
+                box.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${msg}</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        window.handleKeyLogin = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('access-key-input');
+            const btn = document.getElementById('key-login-btn');
+            const code = input.value.trim().toUpperCase();
+            if (!code) return;
+
+            // Loading state
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>MEMVERIFIKASI...</span>`;
+            lucide.createIcons();
+
+            try {
+                const record = await fetchKeyByCode(code);
+                if (!record) {
+                    setStatusBox('KEY tidak ditemukan atau salah. Periksa kembali kode Anda.');
+                    showToast('KEY tidak valid!', 'error');
+                    return;
+                }
+
+                // Cek Kedaluwarsa
+                if (record.expiry) {
+                    const expDate = new Date(record.expiry + 'T23:59:59');
+                    if (new Date() > expDate) {
+                        record.status = 'KEDALUWARSA';
+                        await saveKeyRecord(record);
+                        setStatusBox('KEY ini sudah KEDALUWARSA. Hubungi admin untuk perpanjangan.');
+                        showToast('KEY sudah kedaluwarsa!', 'error');
+                        return;
+                    }
+                }
+
+                // Cek Terkunci
+                if (record.status === 'TERKUNCI') {
+                    setStatusBox('KEY ini telah TERKUNCI oleh admin.');
+                    showToast('KEY sedang terkunci!', 'error');
+                    return;
+                }
+
+                // Logika KEY 1X PAKAI
+                if (record.type === 'ONCE') {
+                    if (record.status === 'SUDAH DIGUNAKAN' || record.useCount >= 1) {
+                        setStatusBox('KEY 1x pakai ini SUDAH DIGUNAKAN dan otomatis terkunci.');
+                        showToast('KEY sudah pernah dipakai!', 'error');
+                        return;
+                    }
+                    record.status = 'SUDAH DIGUNAKAN';
+                    record.useCount = 1;
+                    record.boundDevice = CURRENT_DEVICE_ID;
+                    record.lastUsedAt = new Date().toISOString();
+                    await saveKeyRecord(record);
+                } 
+                // Logika KEY PERMANEN
+                else if (record.type === 'PERMANENT') {
+                    if (record.boundDevice && record.boundDevice !== CURRENT_DEVICE_ID) {
+                        setStatusBox('KEY Permanen ini sudah terikat dengan perangkat pemilik pertama.');
+                        showToast('Perangkat tidak sesuai!', 'error');
+                        return;
+                    }
+                    record.boundDevice = CURRENT_DEVICE_ID;
+                    record.status = 'PERMANEN';
+                    record.useCount = (record.useCount || 0) + 1;
+                    record.lastUsedAt = new Date().toISOString();
+                    await saveKeyRecord(record);
+                }
+
+                currentSessionKey = record;
+                setStatusBox('KEY terverifikasi! Mengalihkan ke Dashboard...', 'success');
+                showToast(`Selamat datang, ${record.owner}!`, 'success');
+                setTimeout(() => {
+                    renderDashboardUser();
+                    showView('dashboard');
+                }, 450);
+
+            } catch (err) {
+                setStatusBox('Terjadi kesalahan saat memverifikasi KEY.');
+                showToast('Gagal terhubung ke server.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="log-in" class="w-5 h-5"></i><span>LOGIN</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // ==================== DASHBOARD LOGIC ====================
+        async function renderDashboardUser() {
+            if (!currentSessionKey) return;
+            document.getElementById('user-owner-name').textContent = currentSessionKey.owner;
+            document.getElementById('user-active-key').textContent = currentSessionKey.key;
+            document.getElementById('user-key-status-badge').innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${currentSessionKey.status}`;
+            document.getElementById('user-key-type-badge').textContent = currentSessionKey.type === 'PERMANENT' ? 'PERMANEN' : '1X PAKAI';
+            try {
+                tutorialsCache = await fetchAllTutorials();
+            } catch (e) {
+                tutorialsCache = getLocalTutorials();
+            }
+            renderUserExtraTutorials();
+            renderChecklist();
+            lucide.createIcons();
+        }
+
+        window.refreshTutorialsForUser = async function() {
+            try {
+                tutorialsCache = await fetchAllTutorials();
+                renderUserExtraTutorials();
+                renderChecklist();
+                showToast('Tutorial tambahan diperbarui.', 'info');
+            } catch (e) {
+                showToast('Gagal memuat ulang tutorial.', 'error');
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderUserExtraTutorials() {
+            const activeList = tutorialsCache.filter(t => t.active !== false);
+            const badge = document.getElementById('extra-tut-count-badge');
+            if (activeList.length > 0) {
+                badge.textContent = activeList.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const container = document.getElementById('user-extra-tutorials-container');
+            if (!container) return;
+            if (activeList.length === 0) {
+                container.innerHTML = `
+                <div class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-3xl p-8 text-center">
+                    <i data-lucide="book-open" class="w-10 h-10 text-gray-400 dark:text-zinc-600 mx-auto mb-3"></i>
+                    <h4 class="font-gaming text-xl font-bold mb-1">Belum Ada Tutorial Tambahan</h4>
+                    <p class="text-xs text-gray-500 dark:text-zinc-400">Admin ZannRW belum menambahkan panduan tambahan saat ini.</p>
+                </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = activeList.map((t, idx) => {
+                const lines = (t.content || '').split('\n').map(l => l.trim()).filter(Boolean);
+                const contentHtml = lines.length > 1
+                    ? `<ul class="space-y-1.5 text-sm text-gray-700 dark:text-zinc-300 mt-3">${lines.map(l => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-zann-gold shrink-0 mt-1"></i><span>${escapeHtml(l)}</span></li>`).join('')}</ul>`
+                    : `<p class="text-sm text-gray-600 dark:text-zinc-300 mt-2 leading-relaxed whitespace-pre-line">${escapeHtml(t.content)}</p>`;
+
+                const linkBtn = t.link
+                    ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-gaming text-sm font-bold tracking-wider uppercase bg-gradient-to-r from-zann-gold to-amber-600 hover:from-amber-400 hover:to-amber-700 text-black shadow glow-gold transition active:scale-95">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        Buka Link
+                    </a>`
+                    : '';
+
+                return `
+                <article class="bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border rounded-2xl p-5 sm:p-6 shadow-sm hover:border-zann-gold/40 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="flex items-start gap-4 flex-1">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-zann-red to-zann-gold text-white font-gaming text-xl font-extrabold flex items-center justify-center shrink-0 glow-red">
+                                ${idx + 1}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zann-gold/15 text-zann-gold border border-zann-gold/30">${escapeHtml(t.category || 'Tutorial Tambahan')}</span>
+                                <h4 class="font-gaming text-2xl font-bold tracking-wide mt-1">${escapeHtml(t.title)}</h4>
+                                ${contentHtml}
+                            </div>
+                        </div>
+                        ${linkBtn}
+                    </div>
+                </article>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.switchDashTab = function(tab) {
+            document.querySelectorAll('.dash-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`dash-panel-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.dashTab === tab;
+                if (isActive) {
+                    btn.className = 'dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-zann-red text-white shadow glow-red';
+                } else {
+                    btn.className = 'dash-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50';
+                }
+            });
+            lucide.createIcons();
+        };
+
+        window.activateVideoEmbed = function() {
+            const iframe = document.getElementById('drive-video-iframe');
+            iframe.src = 'https://drive.google.com/file/d/1NCSv1lrX2jru-8Fs46iJzLn19ATdWqP8/preview';
+            showToast('Memuat pemutar video Google Drive...', 'info');
+        };
+
+        // ==================== CHECKLIST & PROGRESS BAR ====================
+        function getChecklistState() {
+            try { return JSON.parse(localStorage.getItem('zannrw_checklist') || '{}'); }
+            catch (e) { return {}; }
+        }
+        function renderChecklist() {
+            const state = getChecklistState();
+            const items = getCombinedChecklistItems();
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = items.map(item => {
+                const checked = !!state[item.id];
+                return `
+                <label class="cursor-pointer select-none block">
+                    <input type="checkbox" class="step-checkbox hidden" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}', this.checked)">
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:border-zann-red/50 transition">
+                        <div class="check-box w-5 h-5 rounded-md border-2 border-gray-400 dark:border-zinc-600 flex items-center justify-center transition shrink-0">
+                            <i data-lucide="check" class="check-icon w-3.5 h-3.5 text-white opacity-0 scale-50 transition"></i>
+                        </div>
+                        <span class="check-text text-xs font-medium">${escapeHtml(item.label)}</span>
+                    </div>
+                </label>`;
+            }).join('');
+            updateProgressBar();
+            lucide.createIcons();
+        }
+        window.toggleCheckItem = function(id, val) {
+            const state = getChecklistState();
+            state[id] = val;
+            localStorage.setItem('zannrw_checklist', JSON.stringify(state));
+            updateProgressBar();
+        };
+        window.resetChecklist = function() {
+            localStorage.removeItem('zannrw_checklist');
+            renderChecklist();
+            showToast('Checklist berhasil direset.', 'info');
+        };
+        function updateProgressBar() {
+            const state = getChecklistState();
+            const items = getCombinedChecklistItems();
+            const done = items.filter(i => state[i.id]).length;
+            const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+            document.getElementById('progress-percent-text').textContent = pct + '%';
+            document.getElementById('progress-bar-fill').style.width = pct + '%';
+            document.getElementById('progress-caption').textContent = `${done} dari ${items.length} checklist selesai`;
+        }
+
+        // ==================== ADMIN PANEL LOGIC ====================
+        window.openAdminLogin = function() {
+            const m = document.getElementById('admin-login-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-password-input').focus();
+        };
+        window.closeAdminLogin = function() {
+            const m = document.getElementById('admin-login-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        window.handleAdminLogin = async function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            const inputHash = await sha256(pass);
+            // Verifikasi aman menggunakan hash atau kecocokan langsung fallback
+            if (pass === 'ZANNkeyjir' || inputHash === ADMIN_PASS_HASH) {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                showToast('Login Admin berhasil!', 'success');
+                showView('admin');
+                await refreshAdminData();
+            } else {
+                showToast('Password admin salah!', 'error');
+            }
+        };
+
+        window.openDashboardFromAdmin = function() {
+            if (!currentSessionKey) {
+                currentSessionKey = {
+                    key: 'ADMIN-PREVIEW',
+                    owner: 'Administrator',
+                    type: 'PERMANENT',
+                    status: 'PERMANEN'
+                };
+            }
+            renderDashboardUser();
+            showView('dashboard');
+        };
+
+        window.refreshAdminData = async function() {
+            try {
+                adminKeysCache = await fetchAllKeys();
+                tutorialsCache = await fetchAllTutorials();
+                renderAdminStats();
+                renderAdminTable();
+                renderAdminTutorials();
+            } catch (err) {
+                showToast('Gagal memuat data admin.', 'error');
+            }
+        };
+
+        window.switchAdminTab = function(tab) {
+            document.getElementById('admin-panel-keys').classList.toggle('hidden', tab !== 'keys');
+            document.getElementById('admin-panel-tutorials').classList.toggle('hidden', tab !== 'tutorials');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.adminTab === tab;
+                if (isActive) {
+                    btn.className = 'admin-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-zann-red text-white shadow glow-red';
+                } else {
+                    btn.className = 'admin-tab-btn shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-zann-card border border-gray-200 dark:border-zann-border hover:border-zann-gold/50';
+                }
+            });
+            lucide.createIcons();
+        };
+
+        function renderAdminTutorials() {
+            const listEl = document.getElementById('admin-tutorials-list');
+            const totalEl = document.getElementById('admin-tut-total-label');
+            if (!listEl) return;
+            totalEl.textContent = `${tutorialsCache.length} Tutorial`;
+
+            if (tutorialsCache.length === 0) {
+                listEl.innerHTML = `<div class="px-5 py-8 text-center text-xs text-gray-400">Belum ada tutorial tambahan. Gunakan form di atas untuk menambahkan.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = tutorialsCache.map(t => {
+                const isActive = t.active !== false;
+                const statusBadge = isActive
+                    ? `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-emerald-500/15 text-emerald-500 border-emerald-500/30">Aktif</span>`
+                    : `<span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-zinc-500/15 text-zinc-400 border-zinc-500/30">Disembunyikan</span>`;
+                return `
+                <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-zinc-900/50 transition">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-zann-gold/15 text-zann-gold border border-zann-gold/30">${escapeHtml(t.category || 'Tutorial Tambahan')}</span>
+                            ${statusBadge}
+                        </div>
+                        <h4 class="font-gaming text-lg font-bold truncate">${escapeHtml(t.title)}</h4>
+                        <p class="text-xs text-gray-500 dark:text-zinc-400 line-clamp-2 mt-0.5">${escapeHtml(t.content)}</p>
+                        ${t.link ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-zann-gold hover:underline mt-1"><i data-lucide="link" class="w-3 h-3"></i>${escapeHtml(t.link)}</a>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleTutorialVisibility('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-gray-100 dark:bg-zinc-800 hover:bg-zann-gold hover:text-black transition">${isActive ? 'Sembunyikan' : 'Tampilkan'}</button>
+                        <button onclick="startEditTutorial('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-black transition">Edit</button>
+                        <button onclick="confirmDeleteTutorial('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-zann-red hover:bg-zann-red hover:text-white transition">Hapus</button>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.handleSaveTutorial = async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('tut-submit-btn');
+            const editId = document.getElementById('tut-edit-id').value.trim();
+            const title = document.getElementById('tut-title-input').value.trim();
+            const category = document.getElementById('tut-category-input').value;
+            const content = document.getElementById('tut-content-input').value.trim();
+            const link = document.getElementById('tut-link-input').value.trim();
+
+            if (!title || !content) return;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>`;
+            lucide.createIcons();
+
+            try {
+                const existing = editId ? tutorialsCache.find(t => t.id === editId) : null;
+                const record = {
+                    id: editId || ('TUT-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase()),
+                    title,
+                    category,
+                    content,
+                    link: link || null,
+                    active: existing ? (existing.active !== false) : true,
+                    createdAt: existing ? existing.createdAt : new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                await saveTutorialRecord(record);
+                window.cancelEditTutorial();
+                tutorialsCache = await fetchAllTutorials();
+                renderAdminTutorials();
+                renderUserExtraTutorials();
+                renderChecklist();
+                showToast(editId ? 'Tutorial berhasil diperbarui!' : 'Tutorial baru berhasil ditambahkan!', 'success');
+            } catch (err) {
+                showToast('Gagal menyimpan tutorial.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Tutorial</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.startEditTutorial = function(id) {
+            const t = tutorialsCache.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('tut-edit-id').value = t.id;
+            document.getElementById('tut-title-input').value = t.title;
+            document.getElementById('tut-category-input').value = t.category || 'Tutorial Tambahan';
+            document.getElementById('tut-content-input').value = t.content;
+            document.getElementById('tut-link-input').value = t.link || '';
+            document.getElementById('tut-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-zann-gold"></i> Edit Tutorial`;
+            document.getElementById('tut-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('tut-submit-btn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan</span>`;
+            lucide.createIcons();
+            document.getElementById('admin-tutorial-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.cancelEditTutorial = function() {
+            document.getElementById('admin-tutorial-form').reset();
+            document.getElementById('tut-edit-id').value = '';
+            document.getElementById('tut-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-zann-gold"></i> Tambah Tutorial Baru`;
+            document.getElementById('tut-cancel-edit-btn').classList.add('hidden');
+            document.getElementById('tut-submit-btn').innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Tutorial</span>`;
+            lucide.createIcons();
+        };
+
+        window.toggleTutorialVisibility = async function(id) {
+            const t = tutorialsCache.find(x => x.id === id);
+            if (!t) return;
+            try {
+                t.active = t.active === false ? true : false;
+                t.updatedAt = new Date().toISOString();
+                await saveTutorialRecord(t);
+                renderAdminTutorials();
+                renderUserExtraTutorials();
+                renderChecklist();
+                showToast(`Tutorial "${t.title}" sekarang ${t.active ? 'Aktif' : 'Disembunyikan'}.`, 'info');
+            } catch (err) {
+                showToast('Gagal mengubah status tutorial.', 'error');
+            }
+        };
+
+        window.confirmDeleteTutorial = function(id) {
+            const t = tutorialsCache.find(x => x.id === id);
+            if (!t) return;
+            showConfirm('Hapus Tutorial', `Apakah Anda yakin ingin menghapus tutorial "${t.title}"?`, async () => {
+                try {
+                    await deleteTutorialRecord(id);
+                    tutorialsCache = await fetchAllTutorials();
+                    renderAdminTutorials();
+                    renderUserExtraTutorials();
+                    renderChecklist();
+                    showToast('Tutorial berhasil dihapus.', 'success');
+                } catch (err) {
+                    showToast('Gagal menghapus tutorial.', 'error');
+                }
+            });
+        };
+
+        function renderAdminStats() {
+            const total = adminKeysCache.length;
+            const active = adminKeysCache.filter(k => k.status === 'AKTIF' || k.status === 'PERMANEN').length;
+            const used = adminKeysCache.filter(k => k.status === 'SUDAH DIGUNAKAN').length;
+            const locked = adminKeysCache.filter(k => k.status === 'TERKUNCI' || k.status === 'KEDALUWARSA').length;
+            document.getElementById('stat-total-keys').textContent = total;
+            document.getElementById('stat-active-keys').textContent = active;
+            document.getElementById('stat-used-keys').textContent = used;
+            document.getElementById('stat-locked-keys').textContent = locked;
+        }
+
+        window.setAdminFilter = function(f) {
+            adminFilter = f;
+            document.querySelectorAll('.admin-filter-btn').forEach(b => {
+                if (b.dataset.filter === f) {
+                    b.className = 'admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zann-red text-white';
+                } else {
+                    b.className = 'admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-zinc-800';
+                }
+            });
+            renderAdminTable();
+        };
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-keys-tbody');
+            let list = adminKeysCache;
+            if (adminFilter === 'ACTIVE') list = list.filter(k => k.status === 'AKTIF' || k.status === 'PERMANEN');
+            else if (adminFilter === 'USED') list = list.filter(k => k.status === 'SUDAH DIGUNAKAN');
+            else if (adminFilter === 'LOCKED') list = list.filter(k => k.status === 'TERKUNCI' || k.status === 'KEDALUWARSA');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Tidak ada KEY pada kategori ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(k => {
+                const badgeColor = {
+                    'AKTIF': 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
+                    'PERMANEN': 'bg-zann-gold/15 text-zann-gold border-zann-gold/30',
+                    'SUDAH DIGUNAKAN': 'bg-amber-500/15 text-amber-500 border-amber-500/30',
+                    'TERKUNCI': 'bg-rose-500/15 text-zann-red border-rose-500/30',
+                    'KEDALUWARSA': 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30'
+                }[k.status] || 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30';
+
+                const createdDate = k.createdAt ? new Date(k.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                const lockLabel = k.status === 'TERKUNCI' ? 'Buka' : 'Kunci';
+
+                return `
+                <tr class="hover:bg-gray-50 dark:hover:bg-zinc-900/50 transition">
+                    <td class="px-4 py-3 font-mono font-bold text-gray-900 dark:text-white whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+                            <span>${k.key}</span>
+                            <button onclick="copyKey('${k.key}')" title="Salin KEY" class="text-gray-400 hover:text-zann-gold"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 font-medium">${k.owner}</td>
+                    <td class="px-4 py-3"><span class="text-[11px] font-semibold">${k.type === 'PERMANENT' ? 'PERMANEN' : '1X PAKAI'}</span></td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${badgeColor}">${k.status}</span>
+                    </td>
+                    <td class="px-4 py-3 text-[11px] text-gray-500 dark:text-zinc-400 font-mono">
+                        ${k.boundDevice ? k.boundDevice : '<span class="opacity-50">Belum terikat</span>'}
+                        ${k.expiry ? `<div class="text-[10px] text-amber-500">Exp: ${k.expiry}</div>` : ''}
+                    </td>
+                    <td class="px-4 py-3 text-gray-500 dark:text-zinc-400 whitespace-nowrap">${createdDate}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                        <button onclick="toggleLockKey('${k.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-black transition">${lockLabel}</button>
+                        <button onclick="confirmDeleteKey('${k.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-zann-red hover:bg-zann-red hover:text-white transition">Hapus</button>
+                    </td>
+                </tr>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.copyKey = function(code) {
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(`KEY ${code} disalin!`, 'success');
+        };
+
+        window.handleCreateKey = async function(e) {
+            e.preventDefault();
+            const owner = document.getElementById('new-key-owner').value.trim();
+            const type = document.getElementById('new-key-type').value;
+            const expiry = document.getElementById('new-key-expiry').value || null;
+            let custom = document.getElementById('new-key-custom').value.trim().toUpperCase();
+
+            if (!custom) {
+                const p1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+                const p2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+                custom = `ZANN-${type === 'PERMANENT' ? 'PRM' : '1X'}-${p1}-${p2}`;
+            }
+
+            const record = {
+                key: custom,
+                owner,
+                type,
+                status: type === 'PERMANENT' ? 'PERMANEN' : 'AKTIF',
+                boundDevice: null,
+                expiry,
+                useCount: 0,
+                createdAt: new Date().toISOString(),
+                lastUsedAt: null
+            };
+
+            try {
+                await saveKeyRecord(record);
+                e.target.reset();
+                showToast(`KEY ${custom} berhasil dibuat!`, 'success');
+                await refreshAdminData();
+            } catch (err) {
+                showToast('Gagal menyimpan KEY baru.', 'error');
+            }
+        };
+
+        window.toggleLockKey = async function(code) {
+            const record = adminKeysCache.find(k => k.key === code);
+            if (!record) return;
+            if (record.status === 'TERKUNCI') {
+                record.status = record.type === 'PERMANENT' ? 'PERMANEN' : (record.useCount >= 1 ? 'SUDAH DIGUNAKAN' : 'AKTIF');
+            } else {
+                record.status = 'TERKUNCI';
+            }
+            await saveKeyRecord(record);
+            showToast(`Status KEY ${code} diubah ke ${record.status}.`, 'info');
+            await refreshAdminData();
+        };
+
+        window.confirmDeleteKey = function(code) {
+            showConfirm('Hapus KEY', `Apakah Anda yakin ingin menghapus permanen KEY "${code}"?`, async () => {
+                await deleteKeyRecord(code);
+                showToast(`KEY ${code} berhasil dihapus.`, 'success');
+                await refreshAdminData();
+            });
+        };
+
+        // ==================== INIT ON LOAD ====================
+        applySavedTheme();
+        lucide.createIcons();
+        initFirebase();
+    </script>
+</body>
+</html>
